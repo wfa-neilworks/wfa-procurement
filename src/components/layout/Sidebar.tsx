@@ -75,36 +75,49 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
       >
         {/* Logo Header */}
         <div
-          className={cn(
-            'flex items-center shrink-0 transition-all duration-300',
-            isCollapsed ? 'justify-center px-3 py-4' : 'justify-between px-5 py-4'
-          )}
+          className="flex items-center shrink-0 h-16"
           style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}
         >
-          {!isCollapsed && (
-            <div className="flex-1 mr-2 overflow-hidden">
-              <img
-                src="/APPLOGO.png"
-                alt="VENO Procurement"
-                className="w-full h-auto block"
-                style={{ filter: 'brightness(0) invert(1)', maxHeight: '36px', objectFit: 'contain', objectPosition: 'left' }}
-              />
+          {isCollapsed ? (
+            /* Collapsed: centred toggle only */
+            <div className="flex-1 flex items-center justify-center">
+              <button
+                onClick={onToggle}
+                className="flex items-center justify-center w-9 h-9 rounded-lg text-white/50 hover:text-white hover:bg-white/10 transition-all duration-200"
+                title="Expand sidebar"
+              >
+                <PanelLeftOpen className="h-4 w-4" />
+              </button>
             </div>
+          ) : (
+            /* Expanded: logo left, toggle right */
+            <>
+              <div className="flex-1 flex items-center min-w-0 pl-5">
+                <img
+                  src="/APPLOGO.png"
+                  alt="VENO Procurement"
+                  style={{
+                    height: '40px',
+                    width: 'auto',
+                    maxWidth: '176px',
+                    objectFit: 'contain',
+                    objectPosition: 'left center',
+                    filter: 'brightness(0) invert(1)',
+                    display: 'block',
+                  }}
+                />
+              </div>
+              <div className="shrink-0 pr-3">
+                <button
+                  onClick={onToggle}
+                  className="flex items-center justify-center w-8 h-8 rounded-lg text-white/50 hover:text-white hover:bg-white/10 transition-all duration-200"
+                  title="Collapse sidebar"
+                >
+                  <PanelLeftClose className="h-4 w-4" />
+                </button>
+              </div>
+            </>
           )}
-          <button
-            onClick={onToggle}
-            className={cn(
-              'flex items-center justify-center rounded-lg transition-all duration-200 shrink-0',
-              'text-white/50 hover:text-white hover:bg-white/10',
-              isCollapsed ? 'w-9 h-9' : 'w-8 h-8'
-            )}
-            title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          >
-            {isCollapsed
-              ? <PanelLeftOpen className="h-4 w-4" />
-              : <PanelLeftClose className="h-4 w-4" />
-            }
-          </button>
         </div>
 
         {/* Navigation */}
