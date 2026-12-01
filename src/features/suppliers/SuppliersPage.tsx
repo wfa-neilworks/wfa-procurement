@@ -807,11 +807,11 @@ export function SuppliersPage() {
                     <table className="w-full text-sm border-collapse">
                       <thead>
                         <tr style={{ backgroundColor: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
-                          <th className="text-left px-4 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wide">Certificate</th>
+                          <th className="text-left px-4 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wide w-0 min-w-0">Certificate</th>
                           <th className="text-left px-4 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">Valid Since</th>
                           <th className="text-left px-4 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">Valid Until</th>
                           <th className="text-left px-4 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">Days Remaining</th>
-                          <th className="text-right px-4 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wide">Actions</th>
+                          <th className="text-right px-4 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap w-16">Actions</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -823,7 +823,9 @@ export function SuppliersPage() {
                               className="hover:bg-slate-50/80 transition-colors"
                               style={{ borderTop: idx > 0 ? '1px solid #f1f5f9' : undefined }}
                             >
-                              <td className="px-4 py-2.5 font-medium text-slate-700">{cert.file_name}</td>
+                              <td className="px-4 py-2.5 font-medium text-slate-700 max-w-[220px]">
+                                <span className="block truncate" title={cert.file_name}>{cert.file_name}</span>
+                              </td>
                               <td className="px-4 py-2.5 text-slate-500 whitespace-nowrap">{formatDate(cert.valid_since)}</td>
                               <td className="px-4 py-2.5 text-slate-500 whitespace-nowrap">{formatDate(cert.valid_until)}</td>
                               <td className="px-4 py-2.5 whitespace-nowrap">
