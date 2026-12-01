@@ -726,153 +726,212 @@ export function SuppliersPage() {
 
       {/* ─── View Supplier Details Dialog ─── */}
       <Dialog open={viewDialogOpen} onOpenChange={setViewDialogOpen}>
-        <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="text-base font-semibold text-slate-800">
-              Supplier Details
-            </DialogTitle>
-          </DialogHeader>
+        <DialogContent className="max-w-4xl p-0 gap-0 overflow-hidden max-h-[90vh] flex flex-col">
 
-          {viewingSupplier && (
-            <div className="space-y-5 pt-1">
-              {/* Supplier info grid */}
-              <div className="grid grid-cols-2 gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="col-span-2">
-                  <p className={labelCls}>Supplier Name</p>
-                  <p className="font-bold text-lg text-slate-800">{viewingSupplier.name}</p>
-                </div>
-                <div>
-                  <p className={labelCls}>Vendor Type</p>
-                  <VendorBadge type={(viewingSupplier as any).vendor_type || 'Supplier'} />
-                </div>
-                <div>
-                  <p className={labelCls}>Category</p>
-                  <CategoryBadge cat={(viewingSupplier as any).category || 'Non FC'} />
-                </div>
-                {(viewingSupplier as any).items_summary && (
-                  <div className="col-span-2">
-                    <p className={labelCls}>Items Summary</p>
-                    <p className="text-sm text-slate-700">{(viewingSupplier as any).items_summary}</p>
-                  </div>
-                )}
-                <div>
-                  <p className={labelCls}>Contact Person</p>
-                  <p className="text-sm text-slate-700">{viewingSupplier.contact || <span className="text-slate-400">—</span>}</p>
-                </div>
-                <div>
-                  <p className={labelCls}>Phone</p>
-                  <p className="text-sm text-slate-700">
-                    {viewingSupplier.phone
-                      ? <a href={`tel:${viewingSupplier.phone}`} className="text-[#2d9da8] hover:underline">{viewingSupplier.phone}</a>
-                      : <span className="text-slate-400">—</span>
-                    }
-                  </p>
-                </div>
-                <div className="col-span-2">
-                  <p className={labelCls}>Email</p>
-                  <p className="text-sm text-slate-700">
-                    {viewingSupplier.email
-                      ? <a href={`mailto:${viewingSupplier.email}`} className="text-[#2d9da8] hover:underline">{viewingSupplier.email}</a>
-                      : <span className="text-slate-400">—</span>
-                    }
-                  </p>
-                </div>
-              </div>
-
-              {/* Certificates */}
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-sm font-bold text-slate-700 uppercase tracking-wide">Certificates</h3>
-                  <button
-                    onClick={handleOpenAddCertDialog}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white transition-all hover:opacity-90"
-                    style={{ backgroundColor: '#1a2535' }}
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    Add Certificate
-                  </button>
-                </div>
-
-                {loadingCerts ? (
-                  <div className="flex items-center justify-center gap-2 py-8 text-slate-400">
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    <span className="text-sm">Loading certificates…</span>
-                  </div>
-                ) : certificates.length === 0 ? (
-                  <div className="text-center py-8 text-sm text-slate-400 border border-dashed border-slate-200 rounded-xl">
-                    No certificates uploaded yet
-                  </div>
-                ) : (
-                  <div className="rounded-xl border border-slate-200 overflow-hidden">
-                    <table className="w-full text-sm border-collapse">
-                      <thead>
-                        <tr style={{ backgroundColor: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
-                          <th className="text-left px-4 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wide w-0 min-w-0">Certificate</th>
-                          <th className="text-left px-4 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">Valid Since</th>
-                          <th className="text-left px-4 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">Valid Until</th>
-                          <th className="text-left px-4 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">Days Remaining</th>
-                          <th className="text-right px-4 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap w-16">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {certificates.map((cert, idx) => {
-                          const days = calculateDaysRemaining(cert.valid_until)
-                          return (
-                            <tr
-                              key={cert.id}
-                              className="hover:bg-slate-50/80 transition-colors"
-                              style={{ borderTop: idx > 0 ? '1px solid #f1f5f9' : undefined }}
-                            >
-                              <td className="px-4 py-2.5 font-medium text-slate-700 max-w-[380px]">
-                                <span className="block truncate" title={cert.file_name}>{cert.file_name}</span>
-                              </td>
-                              <td className="px-4 py-2.5 text-slate-500 whitespace-nowrap">{formatDate(cert.valid_since)}</td>
-                              <td className="px-4 py-2.5 text-slate-500 whitespace-nowrap">{formatDate(cert.valid_until)}</td>
-                              <td className="px-4 py-2.5 whitespace-nowrap">
-                                <div className="flex items-center gap-1.5">
-                                  {days < 0 && <AlertCircle className="h-3.5 w-3.5" style={{ color: '#dc2626' }} />}
-                                  <span className="text-xs font-semibold" style={{ color: getDaysRemainingColor(days) }}>
-                                    {days < 0 ? `Expired ${Math.abs(days)}d ago` : `${days} days`}
-                                  </span>
-                                </div>
-                              </td>
-                              <td className="px-4 py-2.5">
-                                <div className="flex items-center justify-end gap-1">
-                                  <ActionBtn
-                                    icon={Eye}
-                                    label="View Certificate"
-                                    color="#2d9da8"
-                                    hoverBg="#f0fdfe"
-                                    onClick={() => window.open(cert.file_url, '_blank')}
-                                  />
-                                  <ActionBtn
-                                    icon={Trash2}
-                                    label="Delete Certificate"
-                                    color="#dc2626"
-                                    hoverBg="#fef2f2"
-                                    onClick={() => { setDeletingCert(cert); setIsCertDeleteDialogOpen(true) }}
-                                  />
-                                </div>
-                              </td>
-                            </tr>
-                          )
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </div>
+          {/* Fixed modal header */}
+          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 shrink-0" style={{ backgroundColor: '#1a2535' }}>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: 'rgba(255,255,255,0.5)' }}>Supplier Details</p>
+              <h2 className="text-lg font-bold text-white mt-0.5">{viewingSupplier?.name ?? ''}</h2>
             </div>
-          )}
+            <button
+              onClick={() => setViewDialogOpen(false)}
+              className="w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-white/10"
+              style={{ color: 'rgba(255,255,255,0.7)' }}
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
 
-          <DialogFooter className="pt-4">
+          {/* Scrollable body */}
+          <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+            {viewingSupplier && (
+              <>
+                {/* Supplier info */}
+                <div>
+                  <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Supplier Information</p>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+
+                    {/* Vendor Type */}
+                    <div className="bg-slate-50 rounded-xl border border-slate-200 px-4 py-3">
+                      <p className={labelCls}>Vendor Type</p>
+                      <VendorBadge type={(viewingSupplier as any).vendor_type || 'Supplier'} />
+                    </div>
+
+                    {/* Category */}
+                    <div className="bg-slate-50 rounded-xl border border-slate-200 px-4 py-3">
+                      <p className={labelCls}>Category</p>
+                      <CategoryBadge cat={(viewingSupplier as any).category || 'Non FC'} />
+                    </div>
+
+                    {/* Contact */}
+                    <div className="bg-slate-50 rounded-xl border border-slate-200 px-4 py-3">
+                      <p className={labelCls}>Contact Person</p>
+                      <p className="text-sm font-medium text-slate-700">
+                        {viewingSupplier.contact || <span className="text-slate-400">—</span>}
+                      </p>
+                    </div>
+
+                    {/* Phone */}
+                    <div className="bg-slate-50 rounded-xl border border-slate-200 px-4 py-3">
+                      <p className={labelCls}>Phone</p>
+                      {viewingSupplier.phone
+                        ? (
+                          <a href={`tel:${viewingSupplier.phone}`} className="inline-flex items-center gap-1 text-sm font-medium text-[#2d9da8] hover:underline">
+                            <Phone className="h-3 w-3 shrink-0" />
+                            {viewingSupplier.phone}
+                          </a>
+                        )
+                        : <span className="text-sm text-slate-400">—</span>
+                      }
+                    </div>
+
+                    {/* Email — full width */}
+                    <div className="col-span-2 sm:col-span-4 bg-slate-50 rounded-xl border border-slate-200 px-4 py-3">
+                      <p className={labelCls}>Email</p>
+                      {viewingSupplier.email
+                        ? (
+                          <a href={`mailto:${viewingSupplier.email}`} className="inline-flex items-center gap-1.5 text-sm font-medium text-[#2d9da8] hover:underline">
+                            <Mail className="h-3 w-3 shrink-0" />
+                            {viewingSupplier.email}
+                          </a>
+                        )
+                        : <span className="text-sm text-slate-400">—</span>
+                      }
+                    </div>
+
+                    {/* Items summary — full width, only if present */}
+                    {(viewingSupplier as any).items_summary && (
+                      <div className="col-span-2 sm:col-span-4 bg-slate-50 rounded-xl border border-slate-200 px-4 py-3">
+                        <p className={labelCls}>Items Summary</p>
+                        <p className="text-sm text-slate-700">{(viewingSupplier as any).items_summary}</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Certificates */}
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <div>
+                      <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Certificates</p>
+                      {certificates.length > 0 && (
+                        <p className="text-xs text-slate-400 mt-0.5">{certificates.length} certificate{certificates.length !== 1 ? 's' : ''} on file</p>
+                      )}
+                    </div>
+                    <button
+                      onClick={handleOpenAddCertDialog}
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white transition-all hover:opacity-90"
+                      style={{ backgroundColor: '#1a2535' }}
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      Add Certificate
+                    </button>
+                  </div>
+
+                  {loadingCerts ? (
+                    <div className="flex items-center justify-center gap-2 py-10 text-slate-400">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span className="text-sm">Loading certificates…</span>
+                    </div>
+                  ) : certificates.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center py-10 rounded-xl border border-dashed border-slate-200 text-slate-400">
+                      <Calendar className="h-8 w-8 mb-2 text-slate-300" />
+                      <p className="text-sm">No certificates uploaded yet</p>
+                      <p className="text-xs mt-0.5">Click Add Certificate to upload one</p>
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-slate-200 overflow-hidden">
+                      <table className="w-full text-sm border-collapse">
+                        <thead>
+                          <tr style={{ backgroundColor: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
+                            <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Certificate File</th>
+                            <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">Valid Since</th>
+                            <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">Valid Until</th>
+                            <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">Status</th>
+                            <th className="text-right px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap w-20">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {certificates.map((cert, idx) => {
+                            const days = calculateDaysRemaining(cert.valid_until)
+                            const expired = days < 0
+                            const expiringSoon = days >= 0 && days <= 30
+                            const expiring = days > 30 && days <= 90
+                            const statusStyle = expired
+                              ? { bg: '#fef2f2', color: '#991b1b', border: '#fecaca', label: `Expired ${Math.abs(days)}d ago` }
+                              : expiringSoon
+                              ? { bg: '#fff7ed', color: '#c2410c', border: '#fed7aa', label: `${days}d left` }
+                              : expiring
+                              ? { bg: '#fefce8', color: '#92400e', border: '#fde68a', label: `${days}d left` }
+                              : { bg: '#f0fdf4', color: '#15803d', border: '#bbf7d0', label: `${days}d left` }
+
+                            return (
+                              <tr
+                                key={cert.id}
+                                className="hover:bg-slate-50/60 transition-colors"
+                                style={{ borderTop: idx > 0 ? '1px solid #f1f5f9' : undefined }}
+                              >
+                                <td className="px-4 py-3 text-slate-700">
+                                  <span
+                                    className="block font-medium leading-snug"
+                                    style={{ wordBreak: 'break-word', maxWidth: '340px' }}
+                                    title={cert.file_name}
+                                  >
+                                    {cert.file_name}
+                                  </span>
+                                </td>
+                                <td className="px-4 py-3 text-slate-500 whitespace-nowrap text-xs">{formatDate(cert.valid_since)}</td>
+                                <td className="px-4 py-3 text-slate-500 whitespace-nowrap text-xs">{formatDate(cert.valid_until)}</td>
+                                <td className="px-4 py-3 whitespace-nowrap">
+                                  <span
+                                    className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold"
+                                    style={{ backgroundColor: statusStyle.bg, color: statusStyle.color, border: `1px solid ${statusStyle.border}` }}
+                                  >
+                                    {expired && <AlertCircle className="h-3 w-3" />}
+                                    {statusStyle.label}
+                                  </span>
+                                </td>
+                                <td className="px-4 py-3">
+                                  <div className="flex items-center justify-end gap-1">
+                                    <ActionBtn
+                                      icon={Eye}
+                                      label="View Certificate"
+                                      color="#2d9da8"
+                                      hoverBg="#f0fdfe"
+                                      onClick={() => window.open(cert.file_url, '_blank')}
+                                    />
+                                    <ActionBtn
+                                      icon={Trash2}
+                                      label="Delete Certificate"
+                                      color="#dc2626"
+                                      hoverBg="#fef2f2"
+                                      onClick={() => { setDeletingCert(cert); setIsCertDeleteDialogOpen(true) }}
+                                    />
+                                  </div>
+                                </td>
+                              </tr>
+                            )
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Fixed footer */}
+          <div className="shrink-0 px-6 py-4 border-t border-slate-200 flex justify-end bg-white">
             <button
               onClick={() => setViewDialogOpen(false)}
               className="px-4 py-2 rounded-lg text-sm font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition-all"
             >
               Close
             </button>
-          </DialogFooter>
+          </div>
+
         </DialogContent>
       </Dialog>
 
