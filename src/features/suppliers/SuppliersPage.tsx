@@ -726,7 +726,7 @@ export function SuppliersPage() {
 
       {/* ─── View Supplier Details Dialog ─── */}
       <Dialog open={viewDialogOpen} onOpenChange={setViewDialogOpen}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-base font-semibold text-slate-800">
               Supplier Details
@@ -823,7 +823,7 @@ export function SuppliersPage() {
                               className="hover:bg-slate-50/80 transition-colors"
                               style={{ borderTop: idx > 0 ? '1px solid #f1f5f9' : undefined }}
                             >
-                              <td className="px-4 py-2.5 font-medium text-slate-700 max-w-[220px]">
+                              <td className="px-4 py-2.5 font-medium text-slate-700 max-w-[380px]">
                                 <span className="block truncate" title={cert.file_name}>{cert.file_name}</span>
                               </td>
                               <td className="px-4 py-2.5 text-slate-500 whitespace-nowrap">{formatDate(cert.valid_since)}</td>
