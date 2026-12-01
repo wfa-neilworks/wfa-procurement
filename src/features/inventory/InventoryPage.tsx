@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom'
 import {
   Plus, Pencil, Trash2, Search, PlusCircle, MinusCircle,
   Package, AlertTriangle, CheckCircle, XCircle, Loader2,
-  ArrowUpDown, X,
+  ArrowUpDown, X, Building2,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { supabase } from '../../lib/supabase'
@@ -77,8 +77,11 @@ export function InventoryPage() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
   const [deletingProduct, setDeletingProduct] = useState<Product | null>(null)
 
+  const [suppliers, setSuppliers] = useState<{ id: string; name: string }[]>([])
+
   const [productForm, setProductForm] = useState({
     code: '', description: '', min_stock: '', target_stock: '', price: '',
+    supplier_id: '', supplier_name: '',
   })
   const [stockForm, setStockForm] = useState({
     type: 'add' as 'add' | 'deduct', quantity: '', note: '',
@@ -86,7 +89,15 @@ export function InventoryPage() {
 
   const categoryLabel = category ? CATEGORY_MAP[category] || 'Inventory' : 'Inventory'
 
-  useEffect(() => { if (category) fetchProducts() }, [category])
+  useEffect(() => {
+    if (category) fetchProducts()
+    fetchSuppliers()
+  }, [category])
+
+  const fetchSuppliers = async () => {
+    const { data } = await supabase.from('suppliers').select('id, name').order('name')
+    if (data) setSuppliers(data)
+  }
 
   const fetchProducts = async () => {
     try {
@@ -145,10 +156,12 @@ export function InventoryPage() {
         min_stock: product.min_stock?.toString() || '',
         target_stock: product.target_stock?.toString() || '',
         price: product.price?.toString() || '',
+        supplier_id: product.supplier_id || '',
+        supplier_name: product.supplier_name || '',
       })
     } else {
       setEditingProduct(null)
-      setProductForm({ code: '', description: '', min_stock: '', target_stock: '', price: '' })
+      setProductForm({ code: '', description: '', min_stock: '', target_stock: '', price: '', supplier_id: '', supplier_name: '' })
     }
     setIsProductDialogOpen(true)
   }
@@ -173,6 +186,8 @@ export function InventoryPage() {
           min_stock: productForm.min_stock ? parseInt(productForm.min_stock) : null,
           target_stock: productForm.target_stock ? parseInt(productForm.target_stock) : null,
           price: productForm.price ? parseFloat(productForm.price) : null,
+          supplier_id: productForm.supplier_id || null,
+          supplier_name: productForm.supplier_name || null,
         }
         const { error } = await supabase.from('products').update(updateData).eq('id', editingProduct.id)
         if (error) throw error
@@ -185,6 +200,8 @@ export function InventoryPage() {
           min_stock: productForm.min_stock ? parseInt(productForm.min_stock) : null,
           target_stock: productForm.target_stock ? parseInt(productForm.target_stock) : null,
           price: productForm.price ? parseFloat(productForm.price) : null,
+          supplier_id: productForm.supplier_id || null,
+          supplier_name: productForm.supplier_name || null,
           soh: 0,
         }
         const { error } = await supabase.from('products').insert(insertData)
@@ -262,27 +279,28 @@ export function InventoryPage() {
 
   return (
     <div className="flex flex-col min-h-0">
-      {/* Page Header — scrolls away */}
-      <div className="flex items-start justify-between gap-4 pb-5">
-        <div>
-          <h1 className="text-xl font-bold text-slate-800 leading-tight">{categoryLabel}</h1>
-          <p className="text-sm text-slate-400 mt-0.5">Manage inventory and stock levels</p>
-        </div>
-        <button
-          onClick={() => handleOpenProductDialog()}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white transition-all hover:opacity-90 active:scale-95 shrink-0"
-          style={{ backgroundColor: '#1a2535' }}
-        >
-          <Plus className="h-4 w-4" />
-          Add Product
-        </button>
-      </div>
 
       {/* ── Sticky inventory toolbar ── */}
       <div
         className="sticky top-0 z-10 bg-slate-50 pb-3"
         style={{ boxShadow: '0 2px 8px -2px rgba(0,0,0,0.08)' }}
       >
+        {/* Title + Add Product */}
+        <div className="flex items-center justify-between gap-4 pb-4">
+          <div>
+            <h1 className="text-xl font-bold text-slate-800 leading-tight">{categoryLabel}</h1>
+            <p className="text-sm text-slate-400 mt-0.5">Manage inventory and stock levels</p>
+          </div>
+          <button
+            onClick={() => handleOpenProductDialog()}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white transition-all hover:opacity-90 active:scale-95 shrink-0"
+            style={{ backgroundColor: '#1a2535' }}
+          >
+            <Plus className="h-4 w-4" />
+            Add Product
+          </button>
+        </div>
+
         {/* Summary Metrics */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
           {[
@@ -549,6 +567,28 @@ export function InventoryPage() {
                 placeholder="Product description"
                 required
               />
+            </div>
+            <div>
+              <label className={labelCls}>
+                <span className="flex items-center gap-1.5"><Building2 className="h-3 w-3" /> Supplier <span className="text-slate-400 font-normal">(optional)</span></span>
+              </label>
+              <select
+                className={inputCls}
+                value={productForm.supplier_id}
+                onChange={e => {
+                  const selected = suppliers.find(s => s.id === e.target.value)
+                  setProductForm(f => ({
+                    ...f,
+                    supplier_id: e.target.value,
+                    supplier_name: selected?.name || '',
+                  }))
+                }}
+              >
+                <option value="">— No supplier —</option>
+                {suppliers.map(s => (
+                  <option key={s.id} value={s.id}>{s.name}</option>
+                ))}
+              </select>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
